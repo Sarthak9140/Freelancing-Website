@@ -1,0 +1,33 @@
+.slide {
+  .container {
+    position: relative;
+    padding: 20px 0;
+  }
+
+  // Style the arrows
+  .slick-prev,
+  .slick-next {
+    z-index: 2;
+    background-color: white;
+    border-radius: 50%;
+    width: 35px;
+    height: 35px;
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .slick-prev {
+    left: 10px; // push it inside from the left
+  }
+
+  .slick-next {
+    right: 10px; // push it inside from the right
+  }
+
+  .slick-prev:before,
+  .slick-next:before {
+    color: black;
+    font-size: 20px;
+  }
+}

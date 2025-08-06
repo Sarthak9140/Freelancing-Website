@@ -1,0 +1,145 @@
+import React, { useState } from "react";
+import upload from "../../../../api/utils/upload";
+import "./register.scss";
+import newRequest from "../../../../api/utils/newRequest";
+import { useNavigate } from "react-router-dom";
+
+function Register() {
+  const [file, setFile] = useState(null);
+  const [error, setError] = useState(null); // Optional: to show error messages
+
+  const [user, setUser] = useState({
+    username: "",
+    email: "",
+    password: "",
+    img: "",
+    country: "",
+    isSeller: false,
+    desc: "",
+    phone: "", // ✅ added to match the input
+  });
+
+  const navigate = useNavigate();
+
+  const handleChange = (e) => {
+    setUser((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value,
+    }));
+  };
+
+  const handleSeller = (e) => {
+    setUser((prev) => ({
+      ...prev,
+      isSeller: e.target.checked,
+    }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError(null); // reset any previous error
+
+    try {
+      let url = "";
+      if (file) {
+        url = await upload(file); // ✅ waits for image upload
+      }
+
+      await newRequest.post("/auth/register", {
+        ...user,
+        img: url,
+      });
+
+      navigate("/");
+    } catch (err) {
+      console.error(err);
+      setError("Registration failed. Please try again.");
+    }
+  };
+
+  return (
+    <div className="register">
+      <form onSubmit={handleSubmit}>
+        <div className="left">
+          <h1>Create a new account</h1>
+
+          <label>Username</label>
+          <input
+            name="username"
+            type="text"
+            placeholder="username"
+            onChange={handleChange}
+            required
+          />
+
+          <label>Email</label>
+          <input
+            name="email"
+            type="email"
+            placeholder="email"
+            onChange={handleChange}
+            required
+          />
+
+          <label>Password</label>
+          <input
+            name="password"
+            type="password"
+            onChange={handleChange}
+            required
+          />
+
+          <label>Profile Picture</label>
+          <input
+            type="file"
+            onChange={(e) => setFile(e.target.files[0])}
+            accept="image/*"
+          />
+
+          <label>Country</label>
+          <input
+            name="country"
+            type="text"
+            placeholder="USA"
+            onChange={handleChange}
+            required
+          />
+
+          <button type="submit">Register</button>
+          {error && <p className="error">{error}</p>}
+        </div>
+
+        <div className="right">
+          <h1>I want to become a seller</h1>
+
+          <div className="toggle">
+            <label>Activate the seller account</label>
+            <label className="switch">
+              <input type="checkbox" onChange={handleSeller} />
+              <span className="slider round"></span>
+            </label>
+          </div>
+
+          <label>Phone Number</label>
+          <input
+            name="phone"
+            type="text"
+            placeholder="+1 234 567 89"
+            onChange={handleChange}
+          />
+
+          <label>Description</label>
+          <textarea
+            placeholder="A short description of yourself"
+            name="desc"
+            cols="30"
+            rows="10"
+            onChange={handleChange}
+          ></textarea>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+export default Register;
